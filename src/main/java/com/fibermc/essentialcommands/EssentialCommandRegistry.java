@@ -22,9 +22,6 @@ import org.apache.logging.log4j.Level;
 import org.spongepowered.asm.util.IConsumer;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import com.mojang.brigadier.tree.RootCommandNode;
@@ -32,7 +29,10 @@ import com.mojang.brigadier.tree.RootCommandNode;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.BooleanArgument;
 import net.minecraft.commands.arguments.ComponentArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.permissions.Permission;
 import net.minecraft.server.permissions.PermissionLevel;
@@ -83,18 +83,18 @@ public final class EssentialCommandRegistry {
 
         if (CONFIG.ENABLE_TPA) {
             registerNode.accept(Commands.literal("tpa")
-                .requires(ECPerms.require(ECPerms.Registry.tpa, 0))
+                .requires(ECPerms.require(ECPerms.Registry.tpa, true))
                 .then(NicknameTargetResolver.targetPlayerArgument()
                     .executes(new TeleportAskCommand()))
                 .build());
 
             registerNode.accept(Commands.literal("tpcancel")
-                .requires(ECPerms.require(ECPerms.Registry.tpa, 0))
+                .requires(ECPerms.require(ECPerms.Registry.tpa, true))
                 .executes(new TeleportCancelCommand())
                 .build());
 
             registerNode.accept(Commands.literal("tpaccept")
-                .requires(ECPerms.require(ECPerms.Registry.tpaccept, 0))
+                .requires(ECPerms.require(ECPerms.Registry.tpaccept, true))
                 .executes(new TeleportAcceptCommand()::runDefault)
                 .then(NicknameTargetResolver.targetPlayerArgument()
                     .suggests(TeleportResponseSuggestion.STRING_SUGGESTIONS_PROVIDER)
@@ -102,7 +102,7 @@ public final class EssentialCommandRegistry {
                 .build());
 
             registerNode.accept(Commands.literal("tpdeny")
-                .requires(ECPerms.require(ECPerms.Registry.tpdeny, 0))
+                .requires(ECPerms.require(ECPerms.Registry.tpdeny, true))
                 .executes(new TeleportDenyCommand()::runDefault)
                 .then(NicknameTargetResolver.targetPlayerArgument()
                     .suggests(TeleportResponseSuggestion.STRING_SUGGESTIONS_PROVIDER)
@@ -110,13 +110,13 @@ public final class EssentialCommandRegistry {
                 .build());
 
             registerNode.accept(Commands.literal("tpahere")
-                .requires(ECPerms.require(ECPerms.Registry.tpahere, 0))
+                .requires(ECPerms.require(ECPerms.Registry.tpahere, true))
                 .then(NicknameTargetResolver.targetPlayerArgument()
                     .executes(new TeleportAskHereCommand()))
                 .build());
 
             registerNode.accept(Commands.literal("tptoggle")
-                .requires(ECPerms.require(ECPerms.Registry.tptoggle, 0))
+                .requires(ECPerms.require(ECPerms.Registry.tptoggle, true))
                 .executes(TeleportToggleCommand::toggle)
                 .then(Commands.literal("on")
                     .executes(TeleportToggleCommand.setTo(AllowTeleportRequests.ON)))
@@ -139,62 +139,62 @@ public final class EssentialCommandRegistry {
             LiteralArgumentBuilder<CommandSourceStack> homeOverwriteBuilder = Commands.literal("overwritehome");
 
             homeBuilder
-                .requires(ECPerms.require(ECPerms.Registry.home_tp, 0))
+                .requires(ECPerms.require(ECPerms.Registry.home_tp, true))
                 .executes(new HomeCommand()::runDefault)
-                .then(argument("home_name", StringArgumentType.word())
+                .then(argument("home_name", StringArgument.word())
                     .executes(new HomeCommand()));
 
             homeSetBuilder
-                .requires(ECPerms.require(ECPerms.Registry.home_set, 0))
+                .requires(ECPerms.require(ECPerms.Registry.home_set, true))
                 .executes(new HomeSetCommand()::runDefault)
-                .then(argument("home_name", StringArgumentType.word())
+                .then(argument("home_name", StringArgument.word())
                     .executes(new HomeSetCommand()));
 
             homeTpBuilder
-                .requires(ECPerms.require(ECPerms.Registry.home_tp, 0))
+                .requires(ECPerms.require(ECPerms.Registry.home_tp, true))
                 .executes(new HomeCommand()::runDefault)
-                .then(argument("home_name", StringArgumentType.word())
+                .then(argument("home_name", StringArgument.word())
                     .suggests(HomeCommand.Suggestion.LIST_SUGGESTION_PROVIDER)
                     .executes(new HomeCommand()));
 
             homeTpOtherBuilder
-                .requires(ECPerms.require(ECPerms.Registry.home_tp_others, 2))
+                .requires(ECPerms.require(ECPerms.Registry.home_tp_others, PermissionLevel.GAMEMASTERS))
                 .then(CommandUtil.targetPlayerArgument()
-                    .then(argument("home_name", StringArgumentType.word())
+                    .then(argument("home_name", StringArgument.word())
                         .suggests(HomeTeleportOtherCommand.Suggestion.LIST_SUGGESTION_PROVIDER)
                         .executes(new HomeTeleportOtherCommand())));
 
             homeTpOfflineBuilder
-                .requires(ECPerms.require(ECPerms.Registry.home_tp_others, 2))
-                .then(argument("target_player", StringArgumentType.word())
-                    .then(argument("home_name", StringArgumentType.word())
+                .requires(ECPerms.require(ECPerms.Registry.home_tp_others, PermissionLevel.GAMEMASTERS))
+                .then(argument("target_player", StringArgument.word())
+                    .then(argument("home_name", StringArgument.word())
                         .executes(new HomeTeleportOtherCommand()::runOfflinePlayer)));
 
             homeDeleteBuilder
-                .requires(ECPerms.require(ECPerms.Registry.home_delete, 0))
-                .then(argument("home_name", StringArgumentType.word())
+                .requires(ECPerms.require(ECPerms.Registry.home_delete, true))
+                .then(argument("home_name", StringArgument.word())
                     .suggests(HomeCommand.Suggestion.LIST_SUGGESTION_PROVIDER)
                     .executes(new HomeDeleteCommand()));
 
             homeListBuilder
-                .requires(ECPerms.require(ECPerms.Registry.home_tp, 0))
+                .requires(ECPerms.require(ECPerms.Registry.home_tp, true))
                 .executes(ListCommandFactory.create(
                     "cmd.home.list.start",
                     "home tp",
                     HomeCommand.Suggestion::getSuggestionEntries));
 
             homeListOfflineBuilder
-                .requires(ECPerms.require(ECPerms.Registry.home_tp_others, 2))
-                .then(argument("target_player", StringArgumentType.word())
+                .requires(ECPerms.require(ECPerms.Registry.home_tp_others, PermissionLevel.GAMEMASTERS))
+                .then(argument("target_player", StringArgument.word())
                     .executes(HomeTeleportOtherCommand::runListOffline));
 
             homeOverwriteBuilder
-                .requires(ECPerms.require(ECPerms.Registry.home_set, 0))
-                .then(argument("home_name", StringArgumentType.word())
+                .requires(ECPerms.require(ECPerms.Registry.home_set, true))
+                .then(argument("home_name", StringArgument.word())
                 .executes(new HomeOverwriteCommand()));
 
             LiteralCommandNode<CommandSourceStack> homeNode = homeBuilder
-                .requires(ECPerms.requireAny(ECPerms.Registry.Group.home_group, 0))
+                .requires(ECPerms.requireAny(ECPerms.Registry.Group.home_group, true))
                 .build();
             homeNode.addChild(homeTpBuilder.build());
             homeNode.addChild(homeTpOtherBuilder.build());
@@ -213,7 +213,7 @@ public final class EssentialCommandRegistry {
         if (CONFIG.ENABLE_BACK) {
             LiteralArgumentBuilder<CommandSourceStack> backBuilder = Commands.literal("back");
             backBuilder
-                .requires(ECPerms.require(ECPerms.Registry.back, 0))
+                .requires(ECPerms.require(ECPerms.Registry.back, true))
                 .executes(new BackCommand());
 
             LiteralCommandNode<CommandSourceStack> backNode = backBuilder.build();
@@ -232,39 +232,39 @@ public final class EssentialCommandRegistry {
             LiteralArgumentBuilder<CommandSourceStack> warpListBuilder = Commands.literal("list");
 
             warpBuilder
-                .requires(ECPerms.require(ECPerms.Registry.warp_tp, 0))
-                .then(argument("warp_name", StringArgumentType.word())
+                .requires(ECPerms.require(ECPerms.Registry.warp_tp, true))
+                .then(argument("warp_name", StringArgument.word())
                     .suggests(WarpSuggestion.STRING_SUGGESTIONS_PROVIDER)
                     .executes(new WarpTpCommand()));
 
             warpSetBuilder
-                .requires(ECPerms.require(ECPerms.Registry.warp_set, 4))
-                .then(argument("warp_name", StringArgumentType.word())
+                .requires(ECPerms.require(ECPerms.Registry.warp_set, PermissionLevel.OWNERS))
+                .then(argument("warp_name", StringArgument.word())
                     .executes(new WarpSetCommand())
-                    .then(argument("requires_permission", BoolArgumentType.bool())
+                    .then(argument("requires_permission", BooleanArgument.bool())
                         .executes(new WarpSetCommand())));
 
             warpTpBuilder
-                .requires(ECPerms.require(ECPerms.Registry.warp_tp, 0))
-                .then(argument("warp_name", StringArgumentType.word())
+                .requires(ECPerms.require(ECPerms.Registry.warp_tp, true))
+                .then(argument("warp_name", StringArgument.word())
                     .suggests(WarpSuggestion.STRING_SUGGESTIONS_PROVIDER)
                     .executes(new WarpTpCommand()));
 
             warpTpOtherBuilder
-                .requires(ECPerms.require(ECPerms.Registry.home_tp_others, 2))
+                .requires(ECPerms.require(ECPerms.Registry.home_tp_others, PermissionLevel.GAMEMASTERS))
                 .then(CommandUtil.targetPlayerArgument()
-                    .then(argument("warp_name", StringArgumentType.word())
+                    .then(argument("warp_name", StringArgument.word())
                         .suggests(WarpSuggestion.STRING_SUGGESTIONS_PROVIDER)
                         .executes(new WarpTpCommand()::runOther)));
 
             warpDeleteBuilder
-                .requires(ECPerms.require(ECPerms.Registry.warp_delete, 4))
-                .then(argument("warp_name", StringArgumentType.word())
+                .requires(ECPerms.require(ECPerms.Registry.warp_delete, PermissionLevel.OWNERS))
+                .then(argument("warp_name", StringArgument.word())
                     .suggests(WarpSuggestion.STRING_SUGGESTIONS_PROVIDER)
                     .executes(new WarpDeleteCommand()));
 
             warpListBuilder
-                .requires(ECPerms.require(ECPerms.Registry.warp_tp, 0))
+                .requires(ECPerms.require(ECPerms.Registry.warp_tp, true))
                 .executes(ListCommandFactory.create(
                     "cmd.warp.list.start",
                     "warp tp",
@@ -273,7 +273,7 @@ public final class EssentialCommandRegistry {
                 ));
 
             LiteralCommandNode<CommandSourceStack> warpNode = warpBuilder
-                .requires(ECPerms.requireAny(ECPerms.Registry.Group.warp_group, 0))
+                .requires(ECPerms.requireAny(ECPerms.Registry.Group.warp_group, true))
                 .build();
             warpNode.addChild(warpTpBuilder.build());
             warpNode.addChild(warpTpOtherBuilder.build());
@@ -291,15 +291,15 @@ public final class EssentialCommandRegistry {
             LiteralArgumentBuilder<CommandSourceStack> spawnTpBuilder = Commands.literal("tp");
 
             spawnSetBuilder
-                .requires(ECPerms.require(ECPerms.Registry.spawn_set, 4))
+                .requires(ECPerms.require(ECPerms.Registry.spawn_set, PermissionLevel.OWNERS))
                 .executes(new SpawnSetCommand());
 
             SpawnCommand cmd = new SpawnCommand();
             spawnBuilder
-                .requires(ECPerms.require(ECPerms.Registry.spawn_tp, 0))
+                .requires(ECPerms.require(ECPerms.Registry.spawn_tp, true))
                 .executes(cmd);
             spawnTpBuilder
-                .requires(ECPerms.require(ECPerms.Registry.spawn_tp, 0))
+                .requires(ECPerms.require(ECPerms.Registry.spawn_tp, true))
                 .executes(cmd);
 
             LiteralCommandNode<CommandSourceStack> spawnNode = spawnBuilder.build();
@@ -315,39 +315,39 @@ public final class EssentialCommandRegistry {
             LiteralArgumentBuilder<CommandSourceStack> nickClearBuilder = Commands.literal("clear");
             LiteralArgumentBuilder<CommandSourceStack> nickRevealBuilder = Commands.literal("reveal");
 
-            Predicate<CommandSourceStack> permissionSelf = ECPerms.require(ECPerms.Registry.nickname_self, 2);
-            Predicate<CommandSourceStack> permissionOther = ECPerms.require(ECPerms.Registry.nickname_others, 2);
+            Predicate<CommandSourceStack> permissionSelf = ECPerms.require(ECPerms.Registry.nickname_self, PermissionLevel.GAMEMASTERS);
+            Predicate<CommandSourceStack> permissionOther = ECPerms.require(ECPerms.Registry.nickname_others, PermissionLevel.GAMEMASTERS);
             nickSetBuilder.requires(permissionSelf)
-                .then(argument("nickname", ComponentArgument.textComponent(commandRegistryAccess))
+                .then(argument("nickname", ComponentArgument.textComponent())
                     .executes(new NicknameSetCommand())
                 ).then(CommandUtil.targetPlayerArgument()
                     .requires(permissionOther)
-                    .then(argument("nickname", ComponentArgument.textComponent(commandRegistryAccess))
+                    .then(argument("nickname", ComponentArgument.textComponent())
                         .executes(new NicknameSetCommand())
-                    ).then(argument("nickname_placeholder_api", StringArgumentType.greedyString())
+                    ).then(argument("nickname_placeholder_api", StringArgument.greedyString())
                         .executes(NicknameSetCommand::runStringToText)
                     )
                 )
-                .then(argument("nickname_placeholder_api", StringArgumentType.greedyString())
+                .then(argument("nickname_placeholder_api", StringArgument.greedyString())
                     .executes(NicknameSetCommand::runStringToText)
                 );
 
             nickClearBuilder
-                .requires(ECPerms.require(ECPerms.Registry.nickname_self, 2))
+                .requires(ECPerms.require(ECPerms.Registry.nickname_self, PermissionLevel.GAMEMASTERS))
                 .executes(new NicknameClearCommand())
                 .then(CommandUtil.targetPlayerArgument()
-                    .requires(ECPerms.require(ECPerms.Registry.nickname_others, 2))
+                    .requires(ECPerms.require(ECPerms.Registry.nickname_others, PermissionLevel.GAMEMASTERS))
                     .executes(new NicknameClearCommand()));
 
             nickRevealBuilder
-                .requires(ECPerms.require(ECPerms.Registry.nickname_reveal, 2))
-                .then(argument("player_nickname", StringArgumentType.word())
+                .requires(ECPerms.require(ECPerms.Registry.nickname_reveal, PermissionLevel.GAMEMASTERS))
+                .then(argument("player_nickname", StringArgument.word())
                     .suggests(NicknamePlayersSuggestion.STRING_SUGGESTIONS_PROVIDER)
                     .executes(new RealNameCommand())
                 );
 
             LiteralCommandNode<CommandSourceStack> nickNode = nickBuilder
-                .requires(ECPerms.requireAny(ECPerms.Registry.Group.nickname_group, 2))
+                .requires(ECPerms.requireAny(ECPerms.Registry.Group.nickname_group, PermissionLevel.GAMEMASTERS))
                 .build();
             nickNode.addChild(nickSetBuilder.build());
             nickNode.addChild(nickClearBuilder.build());
@@ -358,12 +358,12 @@ public final class EssentialCommandRegistry {
 
         if (CONFIG.ENABLE_RTP) {
             registerNode.accept(Commands.literal("randomteleport")
-                .requires(ECPerms.require(ECPerms.Registry.randomteleport, 2))
+                .requires(ECPerms.require(ECPerms.Registry.randomteleport, PermissionLevel.GAMEMASTERS))
                 .executes(new RandomTeleportCommand())
                 .build());
 
             registerNode.accept(Commands.literal("rtp")
-                .requires(ECPerms.require(ECPerms.Registry.randomteleport, 2))
+                .requires(ECPerms.require(ECPerms.Registry.randomteleport, PermissionLevel.GAMEMASTERS))
                 .executes(new RandomTeleportCommand())
                 .build()
             );
@@ -373,30 +373,30 @@ public final class EssentialCommandRegistry {
             LiteralArgumentBuilder<CommandSourceStack> flyBuilder = Commands.literal("fly");
             LiteralArgumentBuilder<CommandSourceStack> flySpeedBuilder = Commands.literal("speed");
 
-            Predicate<CommandSourceStack> permissionSelf = ECPerms.require(ECPerms.Registry.fly_self, 2);
-            Predicate<CommandSourceStack> permissionOther = ECPerms.require(ECPerms.Registry.fly_others, 2);
+            Predicate<CommandSourceStack> permissionSelf = ECPerms.require(ECPerms.Registry.fly_self, PermissionLevel.GAMEMASTERS);
+            Predicate<CommandSourceStack> permissionOther = ECPerms.require(ECPerms.Registry.fly_others, PermissionLevel.GAMEMASTERS);
 
             flyBuilder
                 .requires(permissionSelf)
                 .executes(new FlyCommand())
-                .then(argument("flight_enabled", BoolArgumentType.bool())
+                .then(argument("flight_enabled", BooleanArgument.bool())
                     .executes(new FlyCommand()))
                 .then(CommandUtil.targetPlayerArgument()
                     .requires(permissionOther)
-                    .then(argument("flight_enabled", BoolArgumentType.bool())
+                    .then(argument("flight_enabled", BooleanArgument.bool())
                         .executes(new FlyCommand())));
 
             flySpeedBuilder
                 .requires(permissionSelf)
                 .then(Commands.literal("reset")
                     .executes(new FlySpeedCommand()::reset))
-                .then(argument("fly_speed", IntegerArgumentType.integer(0))
+                .then(argument("fly_speed", IntegerArgument.integer(0))
                     .executes(new FlySpeedCommand()))
                 .then(CommandUtil.targetPlayerArgument()
                     .requires(permissionOther)
                     .then(Commands.literal("reset")
                         .executes(new FlySpeedCommand()::reset))
-                    .then(argument("fly_speed", IntegerArgumentType.integer(0))
+                    .then(argument("fly_speed", IntegerArgument.integer(0))
                         .executes(new FlySpeedCommand())));
 
             LiteralCommandNode<CommandSourceStack> flyNode = flyBuilder.build();
@@ -408,77 +408,77 @@ public final class EssentialCommandRegistry {
         if (CONFIG.ENABLE_INVULN) {
             registerNode.accept(
                 Commands.literal("invuln")
-                    .requires(ECPerms.require(ECPerms.Registry.invuln_self, 2))
+                    .requires(ECPerms.require(ECPerms.Registry.invuln_self, PermissionLevel.GAMEMASTERS))
                     .executes(new InvulnCommand())
                     .then(CommandUtil.targetPlayerArgument()
-                        .requires(ECPerms.require(ECPerms.Registry.invuln_others, 2))
-                        .then(argument("invuln_enabled", BoolArgumentType.bool())
+                        .requires(ECPerms.require(ECPerms.Registry.invuln_others, PermissionLevel.GAMEMASTERS))
+                        .then(argument("invuln_enabled", BooleanArgument.bool())
                             .executes(new InvulnCommand())))
                     .build());
         }
 
         if (CONFIG.ENABLE_WORKBENCH) {
             registerNode.accept(Commands.literal("workbench")
-                .requires(ECPerms.require(ECPerms.Registry.workbench, 0))
+                .requires(ECPerms.require(ECPerms.Registry.workbench, true))
                 .executes(new WorkbenchCommand())
                 .build());
 
             registerNode.accept(Commands.literal("stonecutter")
-                .requires(ECPerms.require(ECPerms.Registry.stonecutter, 0))
+                .requires(ECPerms.require(ECPerms.Registry.stonecutter, true))
                 .executes(new StonecutterCommand())
                 .build());
 
             registerNode.accept(Commands.literal("grindstone")
-                .requires(ECPerms.require(ECPerms.Registry.grindstone, 0))
+                .requires(ECPerms.require(ECPerms.Registry.grindstone, true))
                 .executes(new GrindstoneCommand())
                 .build());
         }
 
         if (CONFIG.ENABLE_ANVIL) {
             registerNode.accept(Commands.literal("anvil")
-                .requires(ECPerms.require(ECPerms.Registry.anvil, 0))
+                .requires(ECPerms.require(ECPerms.Registry.anvil, true))
                 .executes(new AnvilCommand())
                 .build());
         }
 
         if (CONFIG.ENABLE_ENDERCHEST) {
             registerNode.accept(Commands.literal("enderchest")
-                    .requires(ECPerms.require(ECPerms.Registry.enderchest, 0))
+                    .requires(ECPerms.require(ECPerms.Registry.enderchest, true))
                     .executes(new EnderchestCommand())
                 .build());
         }
 
         if (CONFIG.ENABLE_WASTEBIN) {
             registerNode.accept(Commands.literal("wastebin")
-                .requires(ECPerms.require(ECPerms.Registry.wastebin, 0))
+                .requires(ECPerms.require(ECPerms.Registry.wastebin, true))
                 .executes(new WastebinCommand())
                 .build());
         }
 
         if (CONFIG.ENABLE_TOP) {
             registerNode.accept(Commands.literal("top")
-                .requires(ECPerms.require(ECPerms.Registry.top, 2))
+                .requires(ECPerms.require(ECPerms.Registry.top, PermissionLevel.GAMEMASTERS))
                 .executes(new TopCommand())
                 .build());
         }
 
         if (CONFIG.ENABLE_GAMETIME) {
             registerNode.accept(Commands.literal("gametime")
-                .requires(ECPerms.require(ECPerms.Registry.gametime, 0))
+                .requires(ECPerms.require(ECPerms.Registry.gametime, true))
                 .executes(new GametimeCommand())
                 .build());
         }
 
         if (CONFIG.ENABLE_AFK) {
             registerNode.accept(Commands.literal("afk")
-                .requires(ECPerms.require(ECPerms.Registry.afk, 0))
+                .requires(ECPerms.require(ECPerms.Registry.afk, true))
                 .executes(new AfkCommand())
                 .build());
         }
 
         if (CONFIG.ENABLE_BED) {
             registerNode.accept(Commands.literal("bed")
-                .requires(ECPerms.require(ECPerms.Registry.bed, 0))
+                .requires(ECPerms.require(ECPerms.Registry.bed, true))
                 .executes(new BedCommand())
                 .build());
         }
@@ -486,16 +486,16 @@ public final class EssentialCommandRegistry {
         if (CONFIG.ENABLE_SLEEP) {
             LOGGER.warn("Essential Commands 'sleep' command is force-disabled to avoid a bug in this release");
 //            registerNode.accept(Commands.literal("sleep")
-//                .requires(ECPerms.require(ECPerms.Registry.sleep, 0))
+//                .requires(ECPerms.require(ECPerms.Registry.sleep, true))
 //                .executes(new SleepCommand())
 //                .build());
         }
 
         registerNode.accept(Commands.literal("lastPos")
-            .requires(ECPerms.require(ECPerms.Registry.admin_lastpos, 2))
-                .then(argument("target_player", StringArgumentType.word())
+            .requires(ECPerms.require(ECPerms.Registry.admin_lastpos, PermissionLevel.GAMEMASTERS))
+                .then(argument("target_player", StringArgument.word())
                 .executes((context) -> {
-                    var targetPlayerName = StringArgumentType.getString(context, "target_player");
+                    var targetPlayerName = StringArgument.getString(context, "target_player");
                     ManagerLocator.getInstance()
                         .getOfflinePlayerRepo()
                         .getOfflinePlayerByNameAsync(targetPlayerName)
@@ -514,47 +514,47 @@ public final class EssentialCommandRegistry {
 
         if (CONFIG.ENABLE_DAY) {
             registerNode.accept(Commands.literal("day")
-                .requires(ECPerms.require(ECPerms.Registry.time_set_day, 2))
+                .requires(ECPerms.require(ECPerms.Registry.time_set_day, PermissionLevel.GAMEMASTERS))
                 .executes(new DayCommand())
                 .build());
         }
 
         if (CONFIG.ENABLE_RULES) {
             registerNode.accept(Commands.literal("rules")
-                .requires(ECPerms.require(ECPerms.Registry.rules, 0))
+                .requires(ECPerms.require(ECPerms.Registry.rules, true))
                 .executes(RulesCommand::run)
                 .then(literal("reload")
-                    .requires(ECPerms.require(ECPerms.Registry.rules_reload, 4))
+                    .requires(ECPerms.require(ECPerms.Registry.rules_reload, PermissionLevel.OWNERS))
                     .executes(RulesCommand::reloadCommand))
                 .build());
         }
 
         if (CONFIG.ENABLE_FEED) {
             registerNode.accept(Commands.literal("feed")
-                .requires(ECPerms.require(ECPerms.Registry.feed_self, 2))
+                .requires(ECPerms.require(ECPerms.Registry.feed_self, PermissionLevel.GAMEMASTERS))
                 .executes(new FeedCommand())
                 .then(CommandUtil.targetPlayerArgument()
-                    .requires(ECPerms.require(ECPerms.Registry.feed_others, 2))
+                    .requires(ECPerms.require(ECPerms.Registry.feed_others, PermissionLevel.GAMEMASTERS))
                     .executes(new FeedCommand()))
                     .build());
         }
 
         if (CONFIG.ENABLE_HEAL) {
             registerNode.accept(Commands.literal("heal")
-                .requires(ECPerms.require(ECPerms.Registry.heal_self, 2))
+                .requires(ECPerms.require(ECPerms.Registry.heal_self, PermissionLevel.GAMEMASTERS))
                 .executes(new HealCommand())
                 .then(CommandUtil.targetPlayerArgument()
-                    .requires(ECPerms.require(ECPerms.Registry.heal_others, 2))
+                    .requires(ECPerms.require(ECPerms.Registry.heal_others, PermissionLevel.GAMEMASTERS))
                     .executes(new HealCommand()))
                     .build());
         }
 
         if (CONFIG.ENABLE_EXTINGUISH) {
             LiteralCommandNode<CommandSourceStack> node = Commands.literal("extinguish")
-                .requires(ECPerms.require(ECPerms.Registry.extinguish_self, 2))
+                .requires(ECPerms.require(ECPerms.Registry.extinguish_self, PermissionLevel.GAMEMASTERS))
                 .executes(new ExtinguishCommand())
                 .then(CommandUtil.targetPlayerArgument()
-                    .requires(ECPerms.require(ECPerms.Registry.extinguish_others, 2))
+                    .requires(ECPerms.require(ECPerms.Registry.extinguish_others, PermissionLevel.GAMEMASTERS))
                     .executes(new ExtinguishCommand()))
                     .build();
 
@@ -564,43 +564,43 @@ public final class EssentialCommandRegistry {
 
         if (CONFIG.ENABLE_SUICIDE) {
             registerNode.accept(Commands.literal("suicide")
-                .requires(ECPerms.require(ECPerms.Registry.suicide, 0))
+                .requires(ECPerms.require(ECPerms.Registry.suicide, true))
                 .executes(new SuicideCommand())
                 .build());
         }
 
         if (CONFIG.ENABLE_NIGHT) {
             registerNode.accept(Commands.literal("night")
-                .requires(ECPerms.require(ECPerms.Registry.time_set_night, 2))
+                .requires(ECPerms.require(ECPerms.Registry.time_set_night, PermissionLevel.GAMEMASTERS))
                 .executes(new NightCommand())
                 .build());
         }
 
         if (CONFIG.ENABLE_REPAIR) {
             registerNode.accept(Commands.literal("repair")
-                .requires(ECPerms.require(ECPerms.Registry.repair_self, 2))
+                .requires(ECPerms.require(ECPerms.Registry.repair_self, PermissionLevel.GAMEMASTERS))
                 .executes(new RepairCommand())
                 .then(CommandUtil.targetPlayerArgument()
-                    .requires(ECPerms.require(ECPerms.Registry.repair_others, 2))
+                    .requires(ECPerms.require(ECPerms.Registry.repair_others, PermissionLevel.GAMEMASTERS))
                     .executes(new RepairCommand()))
                     .build());
         }
 
         if (CONFIG.ENABLE_NEAR) {
             registerNode.accept(Commands.literal("near")
-                .requires(ECPerms.require(ECPerms.Registry.near_self, 2))
+                .requires(ECPerms.require(ECPerms.Registry.near_self, PermissionLevel.GAMEMASTERS))
                 .executes(new NearCommand())
-                .then(argument("range", IntegerArgumentType.integer())
+                .then(argument("range", IntegerArgument.integer())
                     .executes(NearCommand::withRange)
                     .then(CommandUtil.targetPlayerArgument()
-                        .requires(ECPerms.require(ECPerms.Registry.near_others, 2))
+                        .requires(ECPerms.require(ECPerms.Registry.near_others, PermissionLevel.GAMEMASTERS))
                         .executes(NearCommand::withRange)))
                         .build());
         }
 
         if (CONFIG.ENABLE_MOTD) {
             registerNode.accept(Commands.literal("motd")
-                .requires(ECPerms.require(ECPerms.Registry.motd, 0))
+                .requires(ECPerms.require(ECPerms.Registry.motd, true))
                 .executes(MotdCommand::run)
                 .build());
         }
@@ -609,7 +609,7 @@ public final class EssentialCommandRegistry {
         essentialCommandsRootNode.addChild(profileNode);
 
         LiteralCommandNode<CommandSourceStack> configNode = Commands.literal("config")
-            .requires(ECPerms.requireAny(ECPerms.Registry.Group.config_group, 4))
+            .requires(ECPerms.requireAny(ECPerms.Registry.Group.config_group, PermissionLevel.OWNERS))
             .then(Commands.literal("reload")
                 .executes((context) -> {
                     BACKING_CONFIG.loadOrCreateProperties();
@@ -621,10 +621,10 @@ public final class EssentialCommandRegistry {
                     );
                     return 1;
                 }).requires(
-                    ECPerms.require(ECPerms.Registry.config_reload, 4)
+                    ECPerms.require(ECPerms.Registry.config_reload, PermissionLevel.OWNERS)
                 ).build())
             .then(Commands.literal("display")
-                .requires(ECPerms.require(ECPerms.Registry.config_reload, 4))
+                .requires(ECPerms.require(ECPerms.Registry.config_reload, PermissionLevel.OWNERS))
                 .executes((context) -> {
                     BACKING_CONFIG.loadOrCreateProperties();
                     context.getSource().sendSuccess(
@@ -633,12 +633,12 @@ public final class EssentialCommandRegistry {
                     );
                     return 1;
                 })
-                .then(Commands.argument("config_property", StringArgumentType.word())
+                .then(Commands.argument("config_property", StringArgument.word())
                     .suggests(ListSuggestion.of(BACKING_CONFIG::getPublicFieldNames))
                     .executes(context -> {
                         try {
                             Component t = BACKING_CONFIG.getFieldValueAsText(
-                                StringArgumentType.getString(context, "config_property"));
+                                StringArgument.getString(context, "config_property"));
                             context.getSource().sendSuccess(() -> t, false);
                         } catch (NoSuchFieldException e) {
                             e.printStackTrace();

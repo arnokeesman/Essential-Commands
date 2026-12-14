@@ -19,20 +19,6 @@ public final class ChatConfirmationPrompt {
     private final ServerPlayer player;
     private final MutableComponent text;
 
-    public ChatConfirmationPrompt(CommandContext<CommandSourceStack> context,
-                                  CommandNode<CommandSourceStack> confirmCommand,
-                                  CommandNode<CommandSourceStack> denyCommand,
-                                  MutableComponent confirmText,
-                                  MutableComponent denyText) throws CommandSyntaxException {
-        this(
-            context.getSource().getPlayer(),
-            CommandUtil.getCommandString(context.getSource(), confirmCommand),
-            CommandUtil.getCommandString(context.getSource(), denyCommand),
-            confirmText,
-            denyText
-        );
-    }
-
     public ChatConfirmationPrompt(ServerPlayer player,
                                   String confirmCommandStr,
                                   String denyCommandStr,

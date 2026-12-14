@@ -8,6 +8,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.tree.CommandNode;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -19,15 +20,6 @@ public final class CommandUtil {
 
     public static RequiredArgumentBuilder<CommandSourceStack, EntitySelector> targetPlayerArgument() {
         return NicknameTargetResolver.targetPlayerArgumentNonGreedy();
-    }
-
-    public static String getCommandString(CommandSourceStack source, CommandNode<CommandSourceStack> commandNode) {
-        CommandDispatcher<CommandSourceStack> dispatcher = source.getServer().getCommands().getDispatcher();
-
-        return "/" + TextUtil.joinStrings(
-            dispatcher.getPath(commandNode),
-            CommandDispatcher.ARGUMENT_SEPARATOR
-        );
     }
 
     public static CommandSyntaxException createSimpleException(Message msg) {

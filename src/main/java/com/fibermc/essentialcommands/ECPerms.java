@@ -5,14 +5,14 @@ import java.util.Collection;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
-import net.minecraft.resources.Identifier;
-
-import org.jetbrains.annotations.NotNull;
-
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permission;
 import net.minecraft.server.permissions.PermissionLevel;
+
+import org.jetbrains.annotations.NotNull;
 
 import static com.fibermc.essentialcommands.EssentialCommands.CONFIG;
 
@@ -124,12 +124,42 @@ public final class ECPerms {
         return source.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.OWNERS));
     }
 
-    public static @NotNull Predicate<CommandSourceStack> require(@NotNull Identifier permission, int defaultRequireLevel) {
-        return player -> check(player, permission, defaultRequireLevel);
+    public static Predicate<CommandSourceStack> require(Identifier permission, PermissionLevel defaultPermissionLevel) {
+        if (CONFIG.USE_PERMISSIONS_API && !defaultPermissionLevel.isEqualOrHigherThan(PermissionLevel.GAMEMASTERS)) {
+            return PermissionPredicates.require(permission, PermissionLevel.GAMEMASTERS);
+        }
+        return PermissionPredicates.require(permission, defaultPermissionLevel);
     }
 
-    public static @NotNull Predicate<CommandSourceStack> requireAny(@NotNull Identifier[] permissions, int defaultRequireLevel) {
-        return player -> checkAny(player, permissions, defaultRequireLevel);
+    public static Predicate<CommandSourceStack> require(Identifier permission, boolean allowByDefault) {
+        if (CONFIG.USE_PERMISSIONS_API && allowByDefault) {
+            return PermissionPredicates.require(permission, PermissionLevel.GAMEMASTERS);
+        }
+        return PermissionPredicates.require(permission, allowByDefault);
+    }
+
+    public static Predicate<CommandSourceStack> requireAny(Identifier[] permissions, PermissionLevel defaultPermissionLevel) {
+        boolean allowByDefault = !CONFIG.USE_PERMISSIONS_API || defaultPermissionLevel == PermissionLevel.ALL;
+
+        return PermissionPredicates.custom(ctx -> {
+            for (Identifier permission : permissions) {
+                if (ctx.checkPermission(permission, defaultPermissionLevel)) return true;
+            }
+            return false;
+        }, allowByDefault);
+    }
+
+    public static Predicate<CommandSourceStack> requireAny(Identifier[] permissions, boolean allowByDefault) {
+        if (CONFIG.USE_PERMISSIONS_API && allowByDefault) {
+            return requireAny(permissions, PermissionLevel.GAMEMASTERS);
+        }
+
+        return PermissionPredicates.custom(ctx -> {
+            for (Identifier permission : permissions) {
+                if (ctx.checkPermission(permission, allowByDefault)) return true;
+            }
+            return false;
+        }, allowByDefault);
     }
 
     public static boolean check(@NotNull CommandSourceStack source, @NotNull Identifier permission, int defaultRequireLevel) {
@@ -151,6 +181,13 @@ public final class ECPerms {
 
     public static boolean check(@NotNull CommandSourceStack source, @NotNull Identifier permission) {
         return check(source, permission, 4);
+    }
+
+    public static boolean check(CommandSourceStack source, PermissionLevel permissionLevel) {
+        if (CONFIG.USE_PERMISSIONS_API && !permissionLevel.isEqualOrHigherThan(PermissionLevel.GAMEMASTERS)) {
+            return source.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.GAMEMASTERS));
+        }
+        return source.permissions().hasPermission(new Permission.HasCommandLevel(permissionLevel));
     }
 
     public static boolean checkAny(@NotNull CommandSourceStack source, @NotNull Identifier[] permissions, int defaultRequireLevel) {

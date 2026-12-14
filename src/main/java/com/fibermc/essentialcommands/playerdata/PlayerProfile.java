@@ -23,7 +23,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
@@ -78,7 +78,7 @@ public class PlayerProfile extends SavedData implements IServerPlayerEntityData,
                     profile.profileOptions.allowTeleportRequests = value;
                 },
                 (profile) -> profile.profileOptions.allowTeleportRequests.map(AllowTeleportRequests::getId),
-                (context, builder) -> SharedSuggestionProvider.suggest(
+                (context, builder) -> SuggestionContext.suggest(
                     Arrays.stream(AllowTeleportRequests.values()).map(AllowTeleportRequests::getId),
                     builder))),
         new SimpleEntry<>(
